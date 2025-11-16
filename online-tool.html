@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown to DOCX 在线转换工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .toolbar {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        .editor-panel,
+        .preview-panel {
+            padding: 30px;
+        }
+
+        .editor-panel {
+            border-right: 1px solid #e9ecef;
+        }
+
+        .panel-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 500px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .preview {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 500px;
+            background: #fafbfc;
+            overflow-y: auto;
+        }
+
+        .preview h1, .preview h2, .preview h3,
+        .preview h4, .preview h5, .preview h6 {
+            margin-top: 24px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            line-height: 1.25;
+        }
+
+        .preview h1 { font-size: 2em; border-bottom: 1px solid #e9ecef; padding-bottom: 8px; }
+        .preview h2 { font-size: 1.5em; border-bottom: 1px solid #e9ecef; padding-bottom: 8px; }
+        .preview h3 { font-size: 1.25em; }
+        .preview h4 { font-size: 1em; }
+
+        .preview p {
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .preview ul, .preview ol {
+            margin-bottom: 16px;
+            padding-left: 2em;
+        }
+
+        .preview li {
+            margin-bottom: 8px;
+        }
+
+        .preview code {
+            background: #f6f8fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 85%;
+        }
+
+        .preview pre {
+            background: #f6f8fa;
+            padding: 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin-bottom: 16px;
+        }
+
+        .preview pre code {
+            background: none;
+            padding: 0;
+        }
+
+        .preview blockquote {
+            border-left: 4px solid #667eea;
+            padding-left: 16px;
+            margin-bottom: 16px;
+            color: #666;
+        }
+
+        .preview table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 16px;
+        }
+
+        .preview th, .preview td {
+            border: 1px solid #e9ecef;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .preview th {
+            background: #f6f8fa;
+            font-weight: 600;
+        }
+
+        .preview img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .loading {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            color: #856404;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            text-align: center;
+            color: #666;
+        }
+
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 968px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .editor-panel {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        .info-banner {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px 20px;
+            margin: 20px 30px;
+            border-radius: 4px;
+        }
+
+        .info-banner h3 {
+            color: #1976D2;
+            margin-bottom: 8px;
+        }
+
+        .info-banner ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .info-banner li {
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 Markdown to DOCX 转换工具</h1>
+            <p>在线将 Markdown 文档转换为 Word 文档，支持表格、图片、代码块、数学公式等</p>
+        </header>
+
+        <div class="info-banner">
+            <h3>✨ 支持的功能</h3>
+            <ul>
+                <li>标题、段落、加粗、斜体、删除线</li>
+                <li>有序列表、无序列表、任务列表</li>
+                <li>链接、图片（自动下载）、表格</li>
+                <li>代码块、引用、分割线</li>
+                <li>数学公式（LaTeX 语法，使用 $...$ 或 $$...$$）</li>
+                <li>脚注</li>
+            </ul>
+        </div>
+
+        <div class="toolbar">
+            <button class="btn btn-primary" id="convertBtn">
+                <span>⚡</span> 转换并下载 DOCX
+            </button>
+            <button class="btn btn-secondary" id="loadExampleBtn">
+                <span>📄</span> 加载示例
+            </button>
+            <button class="btn btn-secondary" id="clearBtn">
+                <span>🗑️</span> 清空
+            </button>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <span>正在转换中...</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="editor-panel">
+                <div class="panel-title">
+                    <span>✍️</span> Markdown 编辑器
+                </div>
+                <textarea id="markdownInput" placeholder="在此输入你的 Markdown 内容..."><!-- 默认示例内容会通过 JS 加载 --></textarea>
+            </div>
+            <div class="preview-panel">
+                <div class="panel-title">
+                    <span>👀</span> 实时预览
+                </div>
+                <div class="preview" id="preview"></div>
+            </div>
+        </div>
+
+        <footer>
+            <p>
+                基于 <a href="https://github.com/vace/markdown-docx" target="_blank">markdown-docx</a> 构建 |
+                <a href="https://github.com/vace/markdown-docx" target="_blank">GitHub</a>
+            </p>
+        </footer>
+    </div>
+
+    <!-- 使用 CDN 引入依赖 -->
+    <script type="importmap">
+    {
+        "imports": {
+            "markdown-docx": "https://unpkg.com/markdown-docx@latest/dist/index.mjs",
+            "marked": "https://cdn.jsdelivr.net/npm/marked@latest/+esm"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import markdownDocx, { Packer } from 'markdown-docx';
+        import { marked } from 'marked';
+
+        const markdownInput = document.getElementById('markdownInput');
+        const preview = document.getElementById('preview');
+        const convertBtn = document.getElementById('convertBtn');
+        const loadExampleBtn = document.getElementById('loadExampleBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const loading = document.getElementById('loading');
+
+        // 默认示例 Markdown
+        const exampleMarkdown = `# Markdown to DOCX 转换示例
+
+## 欢迎使用
+
+这是一个功能强大的 Markdown 到 DOCX 转换工具！
+
+## 文本格式
+
+你可以使用 **粗体**、*斜体*、~~删除线~~ 和 \`行内代码\`。
+
+## 列表
+
+### 无序列表
+
+- 第一项
+- 第二项
+  - 子项 1
+  - 子项 2
+- 第三项
+
+### 有序列表
+
+1. 步骤一
+2. 步骤二
+3. 步骤三
+
+### 任务列表
+
+- [x] 已完成的任务
+- [ ] 未完成的任务
+- [ ] 另一个任务
+
+## 链接和引用
+
+访问 [GitHub](https://github.com) 了解更多。
+
+> 这是一个引用块
+> 可以包含多行内容
+
+## 代码块
+
+\`\`\`javascript
+function hello() {
+    console.log("Hello, World!");
+}
+\`\`\`
+
+\`\`\`python
+def greet(name):
+    print(f"Hello, {name}!")
+\`\`\`
+
+## 表格
+
+| 功能 | 支持 | 说明 |
+|------|------|------|
+| 标题 | ✅ | H1-H6 |
+| 表格 | ✅ | GitHub 风格 |
+| 图片 | ✅ | 自动下载 |
+| 公式 | ✅ | LaTeX 语法 |
+
+## 数学公式
+
+### 行内公式
+
+爱因斯坦的质能方程：$E=mc^2$
+
+勾股定理：$a^2 + b^2 = c^2$
+
+### 块级公式
+
+$$
+\\int_{a}^{b} x^2 dx = \\frac{b^3 - a^3}{3}
+$$
+
+$$
+\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}
+$$
+
+## 图片
+
+![Markdown Logo](https://markdown-here.com/img/icon256.png)
+
+---
+
+**提示**：点击"转换并下载 DOCX"按钮即可生成 Word 文档！
+`;
+
+        // 初始化
+        markdownInput.value = exampleMarkdown;
+        updatePreview();
+
+        // 监听输入变化
+        markdownInput.addEventListener('input', updatePreview);
+
+        // 更新预览
+        function updatePreview() {
+            const markdownText = markdownInput.value;
+            preview.innerHTML = marked.parse(markdownText);
+        }
+
+        // 转换并下载
+        convertBtn.addEventListener('click', async () => {
+            const markdownText = markdownInput.value.trim();
+
+            if (!markdownText) {
+                alert('请输入 Markdown 内容！');
+                return;
+            }
+
+            try {
+                // 显示加载状态
+                loading.classList.add('active');
+                convertBtn.disabled = true;
+
+                // 转换为 DOCX
+                const doc = await markdownDocx(markdownText);
+
+                // 生成 Blob
+                const blob = await Packer.toBlob(doc);
+
+                // 创建下载链接
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `markdown-${Date.now()}.docx`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                // 清理
+                URL.revokeObjectURL(url);
+
+                // 显示成功消息
+                showMessage('✅ 转换成功！文件已开始下载。', 'success');
+            } catch (error) {
+                console.error('转换失败:', error);
+                showMessage('❌ 转换失败：' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                loading.classList.remove('active');
+                convertBtn.disabled = false;
+            }
+        });
+
+        // 加载示例
+        loadExampleBtn.addEventListener('click', () => {
+            markdownInput.value = exampleMarkdown;
+            updatePreview();
+            showMessage('📄 示例已加载', 'info');
+        });
+
+        // 清空
+        clearBtn.addEventListener('click', () => {
+            if (markdownInput.value.trim() && !confirm('确定要清空所有内容吗？')) {
+                return;
+            }
+            markdownInput.value = '';
+            updatePreview();
+            showMessage('🗑️ 内容已清空', 'info');
+        });
+
+        // 显示消息
+        function showMessage(message, type = 'info') {
+            const colors = {
+                success: '#28a745',
+                error: '#dc3545',
+                info: '#17a2b8'
+            };
+
+            const div = document.createElement('div');
+            div.textContent = message;
+            div.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${colors[type]};
+                color: white;
+                padding: 15px 25px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+
+            document.body.appendChild(div);
+
+            setTimeout(() => {
+                div.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => div.remove(), 300);
+            }, 3000);
+        }
+
+        // 添加动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
